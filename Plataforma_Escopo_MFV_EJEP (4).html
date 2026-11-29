@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engenharia de Escopos · Mapeamento do Fluxo de Valor · EJEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#8f1d1d;--red2:#b3261e;--redl:#f7e7e5;--redll:#fcf5f4;
+  --ink:#15171c;--ink2:#3a3d45;--mut:#6c707a;--line:#e6e3de;--line2:#efece7;--bg:#f6f5f2;--card:#fff;
+  --side:#14161b;--side2:#1d2027;--sidet:#a9adb7;
+  --grn:#1e8a5a;--grnl:#e4f3eb;--amb:#a86a12;--ambl:#fbf0dc;--blu:#2f6aa3;--blul:#e7eff8;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+.app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+aside{background:var(--side);color:#fff;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:22px 20px 18px;border-bottom:1px solid #262a33;display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:12.5px;letter-spacing:.6px}
+.brand b{display:block;font-size:13.5px}.brand span{font-size:11.5px;color:var(--sidet)}
+.scope{margin:16px 16px 6px;background:var(--side2);border:1px solid #2b2f38;border-radius:10px;padding:12px 14px}
+.scope .k{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--sidet)}
+.scope .v{font-weight:700;font-size:14px;margin-top:2px}
+.scope .s{font-size:11.5px;color:var(--sidet);margin-top:4px;display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:#e9a23b;display:inline-block}
+.navg{padding:8px 10px}
+.navg h6{margin:16px 10px 6px;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#7d828d;font-weight:600}
+.navg a{display:flex;align-items:center;gap:10px;color:#d9dbe0;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+.navg a .i{width:22px;height:22px;border-radius:6px;background:#252931;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#c9ccd3;font-family:var(--mono)}
+.navg a:hover{background:#1f232a}
+.navg a.on{background:var(--red);color:#fff}.navg a.on .i{background:rgba(255,255,255,.18);color:#fff}
+.sidefoot{margin-top:auto;padding:16px 20px;font-size:11px;color:#7d828d;border-top:1px solid #262a33}
+.top{position:sticky;top:0;z-index:5;background:rgba(246,245,242,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 36px;display:flex;align-items:center;gap:14px}
+.crumb{font-size:12.5px;color:var(--mut)}.crumb b{color:var(--ink)}
+.legend{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--mut)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:#cfcac2}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+main{min-width:0}
+.view{display:none;padding:28px 36px 70px;max-width:1280px}
+.view.on{display:block}
+.vh{display:flex;align-items:flex-end;gap:18px;margin-bottom:20px}
+.vh .num{font-family:var(--mono);font-size:12px;color:var(--red);font-weight:600;letter-spacing:.5px}
+.vh h1{margin:2px 0 4px;font-size:26px;letter-spacing:-.4px;font-weight:800}
+.vh p{margin:0;color:var(--ink2);max-width:860px}
+h2{font-size:15.5px;margin:30px 0 12px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .sub{font-weight:500;color:var(--mut);font-size:12.5px}
+.help{font-size:12.5px;color:var(--mut);margin:-6px 0 14px;max-width:820px}
+.t{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.3px;padding:2px 8px;border-radius:20px;white-space:nowrap;text-transform:uppercase}
+.t-real{background:var(--blul);color:var(--blu)}.t-prop{background:var(--redl);color:var(--red)}.t-cal{background:var(--ambl);color:var(--amb)}.t-ok{background:var(--grnl);color:var(--grn)}.t-gray{background:#eeece8;color:#5c5f66}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:14px}
+.card p{margin:0;color:var(--ink2);font-size:13px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}.card li{margin:4px 0}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative}
+.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
+.kpi .l{font-size:12.5px;font-weight:600;margin-top:4px}
+.kpi .d{font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.4}
+.kpi.bad .v{color:var(--red2)}.kpi.good .v{color:var(--grn)}
+.kpi .up{color:var(--red2)}.kpi .dn{color:var(--grn)}
+.src{font-size:11px;color:var(--mut);margin-top:8px;font-family:var(--mono)}
+.callout{border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.5}
+.c-red{background:var(--redll);border:1px solid #efd3cf}.c-amb{background:var(--ambl);border:1px solid #f0dcb5}.c-grn{background:var(--grnl);border:1px solid #c7e6d5}.c-blu{background:var(--blul);border:1px solid #cddcee}
+.c-dark{background:var(--ink);color:#fff}
+.cmp{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.cmp>div{padding:14px 18px}
+.cmp>div:first-child{background:#fbfaf8;border-right:1px solid var(--line)}
+.cmp h4{margin:6px 0 6px;font-size:13.5px}
+.cmp ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink2)}.cmp li{margin:3px 0}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12.8px}
+th{background:#f4f2ee;text-align:left;font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:#555963;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700}
+td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+td b{color:var(--ink)}
+tr:last-child td{border-bottom:0}
+td ul{margin:0;padding-left:16px}td li{margin:2px 0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--mono);font-size:12.3px}
+th.n{font-family:Inter,sans-serif;font-size:10.5px}
+.mono{font-family:var(--mono);font-size:12px}
+.layers{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px}
+.layer{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.layer.core{border:2px solid var(--red);background:var(--redll)}
+.layer h4{margin:8px 0 4px;font-size:14px}.layer p{margin:0;font-size:12.8px;color:var(--ink2)}
+.hb{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:12.5px;margin:7px 0}
+.hb .tr{height:12px;background:#efece7;border-radius:6px;overflow:hidden;position:relative}
+.hb .f{height:100%;border-radius:6px;background:var(--red)}
+.hb .f.b{background:var(--blu)}.hb .f.g{background:#b9b3a9}
+.hb .val{font-family:var(--mono);font-size:12px;text-align:right}
+.stages{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.stg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px;cursor:pointer;transition:.15s;position:relative}
+.stg:hover{border-color:#cdbfbd;transform:translateY(-1px)}
+.stg.on{border:2px solid var(--red);background:var(--redll);padding:11px 12px}
+.stg .c{font-family:var(--mono);font-size:11px;color:var(--red);font-weight:600}
+.stg b{display:block;font-size:12.5px;line-height:1.25;margin:3px 0 4px}
+.stg .w{font-size:11px;color:var(--mut)}
+.stg.new{border-style:dashed;border-color:var(--grn)}
+.stg.new .c{color:var(--grn)}
+.stg.new.on{border:2px dashed var(--grn);background:var(--grnl)}
+.stg.mod{border-style:dashed;border-color:var(--amb)}
+.stg.mod .c{color:var(--amb)}
+.stg.mod.on{border:2px dashed var(--amb);background:var(--ambl)}
+.seq{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:10px 0 20px}
+.seq .sq{font-size:11px;font-family:var(--mono);padding:5px 10px;border-radius:7px;background:#efece7;color:var(--mut)}
+.seq .sq.on{background:var(--red);color:#fff;font-weight:600}
+.seq .sq.mod{background:var(--ambl);color:var(--amb);border:1px dashed var(--amb)}
+.seq .sq.new{background:var(--grnl);color:var(--grn);border:1px dashed var(--grn)}
+.seq .ar{color:#c3bdb4;font-size:13px}
+.detail{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.dsec{margin-bottom:14px}
+.dsec .lbl{margin-bottom:6px;display:block}
+.dlist{list-style:none;padding:0;margin:0}
+.dlist li{padding:7px 0 7px 22px;border-bottom:1px solid var(--line2);position:relative;font-size:13px;color:var(--ink2)}
+.dlist li:last-child{border-bottom:0}
+.dlist li:before{content:"";position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:2px;background:var(--red)}
+.dlist.gk li:before{width:12px;height:12px;border:2px solid var(--red);background:none;border-radius:3px;top:10px;left:0}
+.dlist.q li:before{background:var(--blu);border-radius:50%}
+.dlist.ql li:before{background:var(--grn);border-radius:3px}
+.moment{background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px}
+.moment .lbl{color:#9ea3ad}
+.moment b{font-size:15px;display:block;margin-top:4px;line-height:1.35}
+.calc{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.form{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:sticky;top:70px}
+.fg{margin-bottom:13px}
+.fg label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:5px}
+.fg label span{font-family:var(--mono);color:var(--red);font-weight:600}
+.fg input[type=range]{width:100%;accent-color:var(--red)}
+.fg select,.fg input[type=number]{width:100%;padding:7px 9px;border:1px solid #d9d4cc;border-radius:8px;font-size:12.8px;background:#fff}
+.fg .hint{font-size:11px;color:var(--mut);margin-top:3px}
+.fsec{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line2)}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid #d9d4cc;border-radius:8px;overflow:hidden}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.seg button{border:0;background:#fff;padding:7px 4px;font-size:12px;cursor:pointer;border-right:1px solid #e6e1d9}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--red);color:#fff;font-weight:600}
+.range-hist{position:relative;height:46px;margin:6px 0 2px}
+.range-hist .axis{position:absolute;left:0;right:0;top:22px;height:6px;background:#ece8e2;border-radius:3px}
+.range-hist .iqr{position:absolute;top:18px;height:14px;background:#d9d3ca;border-radius:4px}
+.range-hist .med{position:absolute;top:13px;width:2px;height:24px;background:var(--ink)}
+.range-hist .me{position:absolute;top:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 1px var(--red);top:18px}
+.range-hist .me2{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px dashed var(--mut);top:19px}
+.range-hist .pt{position:absolute;top:14px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--blu);border:2px solid #fff}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--mut)}
+.stack{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:6px 0 4px}
+.stack div{height:100%;display:grid;place-items:center;font-size:10.5px;color:#fff;font-weight:600;min-width:0;overflow:hidden;white-space:nowrap}
+.lv{display:inline-flex;gap:3px}.lv i{width:12px;height:12px;border-radius:3px;background:#e7e3dc;display:inline-block}.lv i.on{background:var(--red)}
+.vt select{padding:4px 6px;border:1px solid #d9d4cc;border-radius:6px;font-size:12px;font-family:var(--mono)}
+.vt td.okc{background:var(--grnl)}.vt td.noc{background:var(--redll)}
+.raci td.c{text-align:center}
+.R,.A,.C,.I{display:inline-block;min-width:22px;text-align:center;border-radius:5px;padding:1px 6px;font-weight:700;font-size:11.5px;font-family:var(--mono)}
+.R{background:var(--red);color:#fff}.A{background:var(--redl);color:var(--red)}.C{background:var(--blul);color:var(--blu)}.I{background:#eeece8;color:#6b6e75}
+.mb{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mtop{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mtop b{font-size:14px}
+.mg{margin:10px 14px 14px}
+.mg h5{margin:0 0 6px;font-size:12.5px;display:flex;align-items:center;gap:8px}
+.mg h5 i{width:4px;height:16px;border-radius:2px;display:inline-block}
+.mr{display:grid;grid-template-columns:2.4fr 1fr 1.15fr .65fr .65fr .8fr .55fr .9fr;font-size:12px;border:1px solid #efebe5;border-top:0;align-items:stretch}
+.mr>div{padding:7px 9px;border-right:1px solid #efebe5;display:flex;align-items:center}
+.mr>div:last-child{border-right:0}
+.mr.h{border-top:1px solid #efebe5;background:#faf9f7;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:700;border-radius:6px 6px 0 0}
+.st{display:block;width:100%;text-align:center;color:#fff;font-weight:600;border-radius:4px;padding:3px 0;font-size:11px}
+.s1{background:#00a35c}.s2{background:#fdab3d}.s3{background:#579bfc}.s4{background:#c4c4c4}.s5{background:#e2445c}
+.flag{font-family:var(--mono);font-size:11px}
+.pos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;border-top:4px solid var(--grn)}
+.pc.f{border-top-color:var(--red)}
+.pc .d{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.pc h4{margin:4px 0 6px;font-size:13.5px}
+.pc ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--ink2)}.pc li{margin:3px 0}
+.mat{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.mat>div{padding:12px 14px;border-right:1px solid var(--line)}
+.mat>div:last-child{border-right:0}
+.mat .lvn{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--red)}
+.mat b{display:block;font-size:13px;margin:2px 0 4px}
+.mat p{margin:0;font-size:12px;color:var(--ink2)}
+.mat>div.h{background:var(--redll)}
+.stair{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:230px}
+.stair>div{border-radius:10px 10px 4px 4px;padding:10px 11px;color:#fff;background:linear-gradient(180deg,#a3302a,var(--red) 40%,#6c1515)}
+.stair>div.g{background:linear-gradient(180deg,#2aa06b,#16673f)}
+.stair .c{font-family:var(--mono);font-size:10.5px;opacity:.8}
+.stair b{display:block;font-size:12.3px;line-height:1.3;margin-top:3px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);display:flex;justify-content:space-between}
+.hl{background:linear-gradient(transparent 60%,#f6d9d5 60%)}
+@media (max-width:1150px){.app{grid-template-columns:1fr}aside{position:relative;height:auto}.g4,.g5,.layers,.pos,.stages,.mat{grid-template-columns:1fr 1fr}.calc,.detail,.g3,.cmp{grid-template-columns:1fr}.form{position:relative;top:0}}
+@media print{
+  aside,.top,.noprint{display:none!important}.app{display:block}.view{display:block!important;padding:10px 0 20px;page-break-after:always;max-width:none}
+  body{background:#fff;font-size:12px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table,.card,.kpi,.layer,.pc{break-inside:avoid}.form{position:relative;top:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">EJEP</div><div><b>Engenharia de Escopos</b><span>Plataforma de escopos produtizados</span></div></div>
+  <div class="scope"><div class="k">Escopo</div><div class="v">Mapeamento do Fluxo de Valor</div><div class="s"><span class="dot"></span>v0.2 · rascunho para discussão</div></div>
+  <div class="navg" id="nav">
+    <h6>Visão</h6>
+    <a data-v="visao"><span class="i">00</span>Visão geral</a>
+    <h6>Por que vender</h6>
+    <a data-v="prop27"><span class="i">01</span>Proposta de valor 27.1</a>
+    <a data-v="valor"><span class="i">02</span>Dores e premissas</a>
+    <h6>Que resultado gera</h6>
+    <a data-v="resultado"><span class="i">03</span>Indicadores e resultado</a>
+    <h6>Como entregar</h6>
+    <a data-v="etapas"><span class="i">04</span>Mapa de etapas e qualidade</a>
+    <a data-v="pessoas"><span class="i">05</span>Papéis, RACI e capacitação</a>
+    <h6>Como dimensionar e controlar</h6>
+    <a data-v="dim"><span class="i">06</span>Calculadora de dimensionamento</a>
+    <a data-v="controle"><span class="i">07</span>Execução, riscos e Monday</a>
+    <h6>Depois do projeto</h6>
+    <a data-v="pos"><span class="i">08</span>Pós-projeto (rotina estratégica)</a>
+    <h6>Controle do padrão</h6>
+    <a data-v="padrao"><span class="i">09</span>Variações e revisão</a>
+    <a data-v="fontes"><span class="i">10</span>Fontes e limitações</a>
+  </div>
+  <div class="sidefoot">Base: 3 MFV com coleta de CS (2024–25), proposta V-Joy MFV+Layout (2025), propostas históricas de MFV, ESAT/Check UP 26.1 e dados de mercado 2027 (Boletim Focus / reforma tributária).</div>
+</aside>
+
+<main>
+<div class="top noprint">
+  <div class="crumb">Escopos / Mapeamento do Fluxo de Valor / <b id="crumb">Visão geral</b></div>
+  <div class="legend"><span class="t t-real">Dado real</span><span class="t t-prop">Padrão proposto</span><span class="t t-cal">A calibrar</span></div>
+  <button class="btn pri" onclick="window.print()">Exportar PDF</button>
+</div>
+
+<!-- ============ 00 VISÃO ============ -->
+<section class="view" id="v-visao">
+  <div class="vh"><div><div class="num">00 · VISÃO GERAL</div><h1>Mapeamento do Fluxo de Valor</h1><p>O escopo que ataca o desperdício do fluxo produtivo: ver onde o tempo e o estoque se perdem entre a matéria-prima e o cliente, desenhar o fluxo futuro e medir o ganho. Em 27.1 ele é um dos escopos que entregam a tese do ano — <b>reduzir custo operacional</b>. Esta ficha define o mínimo que todo MFV entrega e como dimensioná-lo.</p></div></div>
+
+  <div class="callout c-amb" style="margin-bottom:4px"><b>Leia antes:</b> diferente do Mapeamento de Processos, o MFV tem base histórica pequena. Só <b>3 projetos</b> aparecem rotulados como MFV nas coletas de CS, e a base de vendas não registra o escopo de cada projeto — então o número real de MFVs vendidos é maior do que conseguimos contar aqui. Por isso grande parte desta ficha é <span class="t t-prop">padrão proposto</span> (ancorado na proposta V-Joy 2025) e <span class="t t-cal">a calibrar</span>. Nada aqui é número inventado: onde não há base, o campo está marcado.</div>
+
+  <h2>Onde o escopo está hoje <span class="t t-real">Dado real</span></h2>
+  <div class="grid g4">
+    <div class="kpi"><div class="v">3</div><div class="l">MFV com coleta de CS (2024–25)</div><div class="d">Amorzinho (MFV puro), Sardinha II (MFV+PCP+Estoques) e Bernardinho (MP+MFV). Único recorte que rotula o escopo.</div></div>
+    <div class="kpi good"><div class="v">9–10</div><div class="l">NPS dos MFV com coleta</div><div class="d">3 de 3 promotores: Amorzinho 10, Sardinha II 9, Bernardinho 10.</div></div>
+    <div class="kpi bad"><div class="v">0 <small>de 3</small></div><div class="l">com resultado em número</div><div class="d">Nenhum MFV com coleta tem ganho de produtividade/lead time fechado. É a lacuna que a seção de indicadores ataca.</div></div>
+    <div class="kpi"><div class="v">V-Joy</div><div class="l">proposta-referência (2025)</div><div class="d">MFV + Layout. É a fonte das etapas, entregas e ferramentas deste rascunho (EJEP, Diretoria de Projetos).</div></div>
+  </div>
+  <div class="src">Fontes: Coletas de NPS 2024 e Respostas CSAT 2025 (campo "solução") · proposta V-Joy 2025 · relatos ESAT/Check UP 26.1.</div>
+
+  <h2>MFV identificado por ano <span class="sub">só o que o campo "solução" das coletas rotula — é um piso, não o total</span></h2>
+  <div class="card" id="mfvcount"></div>
+
+  <h2>O que a ficha resolve <span class="t t-prop">Padrão proposto</span></h2>
+  <table>
+    <tr><th style="width:34%">Problema observado</th><th style="width:32%">Evidência</th><th>Onde a ficha responde</th></tr>
+    <tr><td><b>O MFV é vendido sem delimitar o fluxo</b></td><td>As propostas falam em "mapear o setor/linha", mas o nº de fluxos e processos só aparece na execução.</td><td><a class="go" data-v="dim">06 · Calculadora</a>: família e nº de processos do fluxo dimensionam o tamanho do projeto.</td></tr>
+    <tr><td><b>Entregas técnicas sem critério de qualidade</b></td><td>VSM, cronoanálise e VSD dependem de quem executa — sem régua, a qualidade varia.</td><td><a class="go" data-v="etapas">04 · Critérios de qualidade</a> por etapa, para entregas e processos.</td></tr>
+    <tr><td><b>O cliente só vê valor no estado futuro</b></td><td>Bernardinho: "não viu as entregas de mapeamento".</td><td><a class="go" data-v="resultado">03 · Evolução do valor</a>: tornar explícito o ganho já no VSM atual.</td></tr>
+    <tr><td><b>O resultado não é medido</b></td><td>0 de 3 MFV com indicador de fluxo fechado.</td><td><a class="go" data-v="resultado">03 · Indicadores</a>: linha de base de lead time e produtividade no E1 e no pós.</td></tr>
+    <tr><td><b>O projeto acaba na entrega do VSD</b></td><td>Pós-projeto não é padrão; só a V-Joy prevê "acompanhamento".</td><td><a class="go" data-v="pos">08 · Pós-projeto</a>: 1 mês de gestão da rotina estratégica.</td></tr>
+  </table>
+
+  <h2>Regra do escopo: piso, não teto</h2>
+  <div class="layers" style="grid-template-columns:1.3fr 1fr 1fr">
+    <div class="layer core"><span class="t t-prop">Núcleo fixo · o método</span><h4>Igual em todo MFV</h4><p>As etapas Alinhamento → Estado Atual (VSM) → Levantamento de Melhorias (VSD) → Implementação/avaliação → Finalização + pós-projeto, com cronoanálise, linha de base de indicadores, entregas-padrão, critérios de qualidade e gates. Não muda de projeto para projeto.</p></div>
+    <div class="layer"><span class="t t-real">Parâmetros</span><h4>Só o tamanho varia</h4><p>Famílias/fluxos, nº de processos, variabilidade do mix, nível de detalhe, dados disponíveis, turnos, equipe e ritmo de validação. Mudam o tamanho, não o método.</p></div>
+    <div class="layer"><span class="t t-gray">Fora do método</span><h4>Escopos à parte</h4><p>Layout, Estoques/PCP e implementação física são <b>escopos vizinhos com ficha própria</b>, não peças do MFV. Pedidos novos viram exceção registrada.</p></div>
+  </div>
+  <div class="callout c-dark" style="margin-top:12px"><b>Teste rápido:</b> se mudar isso, o cliente ainda recebe um fluxo mapeado, um fluxo futuro desenhado e um ganho medido, do mesmo jeito? Se sim, é só parâmetro (tamanho). Se não, é núcleo — ou é outro escopo.</div>
+</section>
+
+<!-- ============ 01 PROPOSTA DE VALOR 27.1 ============ -->
+<section class="view" id="v-prop27">
+  <div class="vh"><div><div class="num">01 · POR QUE VENDER</div><h1>Proposta de valor 27.1 — reduzir custo operacional</h1><p>A tese que guia os escopos no início de 2027: em um ano de juro alto, câmbio pressionado, crescimento fraco e transição tributária, a empresa que não corta desperdício perde margem. O MFV é a ferramenta que acha e remove esse desperdício no fluxo produtivo.</p></div></div>
+
+  <div class="callout c-red" style="font-size:16.5px;font-weight:700;line-height:1.45;padding:16px 20px">Em 2027, cada real parado no processo custa mais caro. O MFV mostra onde o tempo, o estoque e o retrabalho consomem caixa — e desenha um fluxo que produz o mesmo (ou mais) gastando menos.</div>
+
+  <h2>O cenário de 2027 <span class="t t-real">Dado de mercado</span> <span class="sub">o que aperta o cliente</span></h2>
+  <div class="grid g4">
+    <div class="kpi"><div class="v up">12,75%</div><div class="l">Selic projetada p/ 2027</div><div class="d">Juro alto encarece capital de giro e estoque parado. Boletim Focus, 16/11/2026.</div></div>
+    <div class="kpi"><div class="v up">R$ 5,45</div><div class="l">Dólar projetado p/ fim de 2027</div><div class="d">Câmbio alto encarece insumo e máquina importados. Boletim Focus, 16/11/2026.</div></div>
+    <div class="kpi"><div class="v up">5,0%</div><div class="l">IPCA projetado p/ 2027</div><div class="d">Inflação acima do teto da meta pressiona custos. Boletim Focus, 16/11/2026.</div></div>
+    <div class="kpi bad"><div class="v">1,02%</div><div class="l">PIB projetado p/ 2027</div><div class="d">Crescimento fraco: a receita não sobe sozinha — o ganho tem que vir de dentro. Boletim Focus, 16/11/2026.</div></div>
+  </div>
+  <div class="callout c-amb" style="margin-top:12px"><b>Reforma tributária entra pra valer em jan/2027.</b> O PIS e a Cofins são extintos e substituídos pela CBS (alíquota de referência estimada em ~8,8% a 11,3%), o IBS começa em teste (0,1%) e entra o Imposto Seletivo. Empresas precisam adaptar sistemas, notas e a formação de preço — custo e complexidade operacional sobem no curto prazo. <span class="src" style="display:block;margin-top:4px">Fontes: CNN Brasil, InvestNews, Jornal Contábil (nov/2026).</span></div>
+
+  <h2>Do cenário para a venda <span class="t t-prop">Padrão proposto</span></h2>
+  <table>
+    <tr><th style="width:26%">Pressão de 2027</th><th style="width:30%">O que acontece com o cliente</th><th>Como o MFV responde</th></tr>
+    <tr><td><b>Juro alto (Selic 12,75%)</b></td><td>Estoque parado e lead time longo imobilizam caixa que custa caro.</td><td>Reduz estoque em processo e lead time — libera capital de giro.</td></tr>
+    <tr><td><b>Câmbio e inflação altos</b></td><td>Insumo mais caro; não dá para repassar tudo ao preço.</td><td>Corta desperdício e retrabalho — protege a margem sem subir preço.</td></tr>
+    <tr><td><b>Crescimento fraco (PIB 1,02%)</b></td><td>A demanda não cresce; ganhar é produzir melhor com o que se tem.</td><td>Aumenta a produtividade da linha com o mesmo recurso.</td></tr>
+    <tr><td><b>Transição tributária</b></td><td>Processos e sistemas precisam se reorganizar para a CBS/IBS.</td><td>Mapear o fluxo é a base para reorganizar processo e custo com clareza.</td></tr>
+  </table>
+
+  <h2>A frente de 27.1: escopos que cortam custo <span class="sub">o MFV é um dos três</span></h2>
+  <div class="grid g3">
+    <div class="card" style="border-top:4px solid var(--red)"><div class="lbl">Fluxo</div><h3>MFV · esta ficha</h3><p>Remove o desperdício do fluxo: tempo, estoque em processo e retrabalho.</p></div>
+    <div class="card" style="border-top:4px solid #b9b3a9"><div class="lbl">Espaço</div><h3>Layout</h3><p>Reduz deslocamento e melhora o uso do espaço físico. Ficha própria nesta série.</p></div>
+    <div class="card" style="border-top:4px solid #b9b3a9"><div class="lbl">Gastos</div><h3>Custos</h3><p>Ataca diretamente a estrutura de gastos. Ficha própria nesta série.</p></div>
+  </div>
+</section>
+
+<!-- ============ 02 DORES E PREMISSAS ============ -->
+<section class="view" id="v-valor">
+  <div class="vh"><div><div class="num">02 · POR QUE VENDER</div><h1>Dores que indicam MFV e premissas</h1><p>Quando o MFV é o escopo certo, o que precisa ser verdade para dar certo, e quando não é MFV.</p></div></div>
+
+  <h2>Dores que indicam MFV <span class="sub">tiradas das situações encontradas das propostas reais</span></h2>
+  <table>
+    <tr><th style="width:27%">O que o cliente vive</th><th style="width:22%">Visto em</th><th style="width:27%">Pergunta de diagnóstico</th><th>Sinal para dimensionar</th></tr>
+    <tr><td><b>Gargalos no fluxo produtivo</b>, a produção não acompanha a demanda</td><td class="mono">V-Joy, Amorzinho</td><td>Onde a produção para ou acumula material esperando?</td><td>Quantos processos no fluxo? Quantas famílias?</td></tr>
+    <tr><td><b>Lead time alto</b> entre pedido e entrega</td><td class="mono">Sardinha II</td><td>Quanto tempo leva da matéria-prima ao produto pronto?</td><td>Pontos de cronoanálise necessários</td></tr>
+    <tr><td><b>Modernização de linha</b>, dúvida sobre nova capacidade</td><td class="mono">V-Joy</td><td>A nova máquina/arranjo entrega a capacidade desejada?</td><td>Indica também o escopo de Layout</td></tr>
+    <tr><td><b>Estoque em processo</b> alto e descontrolado</td><td class="mono">Sardinha II (MFV+PCP+Estoques)</td><td>Onde o material fica parado entre etapas?</td><td>Indica também o escopo de Estoques/PCP</td></tr>
+    <tr><td><b>Falta de dados de tempo/produtividade</b></td><td class="mono">relatos PCP</td><td>A empresa tem os tempos de ciclo ou precisamos cronometrar?</td><td>Esforço de cronoanálise pela equipe</td></tr>
+  </table>
+  <div class="callout c-amb" style="margin-top:12px"><b>Quando não é MFV:</b> a dor principal é de processos administrativos sem foco em fluxo físico (aí é Mapeamento de Processos); ou é só arranjo físico sem fluxo (aí é Layout puro); ou é estratégia e caixa. MFV pede um fluxo produtivo com tempo, volume e estoque para analisar.</div>
+
+  <h2>Premissas e restrições</h2>
+  <div class="grid g2">
+    <div class="card"><div class="lbl">Premissas: o cliente garante</div>
+      <ul>
+        <li><b>Mínimo 5 h por semana</b> dos responsáveis para construções e validações <span class="t t-real">V-Joy</span></li>
+        <li><b>Validação em até 3 dias</b> após envio (ou prazo combinado na TAP) <span class="t t-real">V-Joy</span></li>
+        <li>Acesso ao chão de fábrica e aos dados de tempo e volume (ou janela para cronoanálise)</li>
+        <li>Dados repassados sem erro — a EJEP não se responsabiliza por dados errados <span class="t t-real">V-Joy</span></li>
+        <li>Participação na rotina de pós-projeto <span class="t t-prop">novo</span></li>
+      </ul></div>
+    <div class="card"><div class="lbl">Restrições: o escopo não cobre</div>
+      <ul>
+        <li>Fluxos além do número de famílias/processos dimensionado (desvio acima de 20% → replanejamento ou segunda fase) <span class="t t-prop">novo</span></li>
+        <li>Implementação física das melhorias pela EJEP</li>
+        <li>Compra de máquinas, sistemas e obras (responsabilidade do cliente)</li>
+        <li>Layout, Estoques/PCP e implementação acompanhada são escopos à parte (ficha própria), não entram no MFV padrão</li>
+        <li>Demandas fora do escopo: analisadas pelo gerente e registradas como exceção</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ 03 RESULTADO ============ -->
+<section class="view" id="v-resultado">
+  <div class="vh"><div><div class="num">03 · QUE RESULTADO GERA</div><h1>Indicadores e tese de resultado</h1><p>Hoje 0 de 3 MFV com coleta têm resultado em número. O MFV mexe em indicadores de fluxo que dão para medir — se a linha de base for feita no começo. Três famílias de indicador: de processo, de resultado e de implementação.</p></div></div>
+
+  <h2>Indicador-âncora: ganho no fluxo <span class="t t-prop">Padrão proposto</span></h2>
+  <div class="mat">
+    <div class="h"><div class="lvn">1</div><b>Fluxo invisível</b><p>Ninguém sabe o lead time nem onde o material para.</p></div>
+    <div><div class="lvn">2</div><b>Fluxo mapeado</b><p>VSM atual validado, gargalos e esperas identificados.</p></div>
+    <div><div class="lvn">3</div><b>Fluxo futuro desenhado</b><p>VSD com metas e plano de melhorias priorizado.</p></div>
+    <div><div class="lvn">4</div><b>Fluxo em implementação</b><p>Melhorias rápidas rodando, indicadores acompanhados.</p></div>
+    <div><div class="lvn">5</div><b>Fluxo em melhoria contínua</b><p>Rotina de PDCA e revisão do fluxo pelo cliente.</p></div>
+  </div>
+  <div class="callout c-blu" style="margin-top:10px"><span class="t t-cal">A calibrar</span> &nbsp;Esta régua de maturidade de fluxo é <b>proposta</b> — ainda não foi usada em nenhum MFV. Serve para posicionar o cliente no início (E1) e aos 90 dias.</div>
+
+  <h2>1 · Indicadores de processo <span class="sub">medidos durante o projeto — mostram o fluxo</span></h2>
+  <table>
+    <tr><th style="width:26%">Indicador</th><th style="width:38%">Como medir</th><th>Quando</th><th>Tipo</th></tr>
+    <tr><td><b>Lead time do fluxo</b></td><td>Tempo total da matéria-prima ao produto pronto (VSM)</td><td>E2 · E5</td><td><span class="t t-prop">Núcleo</span></td></tr>
+    <tr><td><b>Tempo de ciclo do gargalo</b></td><td>Tempo do processo restritivo do fluxo</td><td>E2 · E5</td><td><span class="t t-prop">Núcleo</span></td></tr>
+    <tr><td><b>% de tempo que agrega valor</b></td><td>Tempo que agrega valor ÷ lead time total</td><td>E2 · E5</td><td><span class="t t-prop">Núcleo</span></td></tr>
+    <tr><td><b>Estoque em processo (WIP)</b></td><td>Material parado entre etapas</td><td>E2 · E5</td><td><span class="t t-cal">Escolher</span></td></tr>
+  </table>
+
+  <h2>2 · Indicadores de resultado do escopo <span class="sub">o ganho que fica para o cliente — mede o corte de custo</span></h2>
+  <table>
+    <tr><th style="width:26%">Indicador</th><th style="width:38%">Como medir</th><th>Quando</th><th class="n">Meta</th></tr>
+    <tr><td><b>Redução do lead time</b></td><td>Lead time do E2 × 90 dias</td><td>E2 · 90 dias</td><td class="n">↓ a definir</td></tr>
+    <tr><td><b>Produtividade / capacidade da linha</b></td><td>Peças por hora ou capacidade vs meta</td><td>E2 · 90 dias</td><td class="n">↑ a definir</td></tr>
+    <tr><td><b>Redução de estoque em processo</b></td><td>WIP do E2 × 90 dias (libera capital de giro)</td><td>E2 · 90 dias</td><td class="n">↓ a definir</td></tr>
+    <tr><td><b>Custo operacional evitado</b></td><td>Desperdício removido (retrabalho, espera, movimentação)</td><td>90 dias</td><td class="n">a definir</td></tr>
+  </table>
+  <p class="src">Metas a calibrar com os primeiros pilotos. "Custo evitado" é o ganho do cliente (tese 27.1), medido na empresa — não é precificação do projeto.</p>
+
+  <h2>3 · Indicadores de implementação do projeto <span class="sub">o quanto a entrega virou prática — medidos no pós</span></h2>
+  <table>
+    <tr><th style="width:30%">Indicador</th><th style="width:34%">Como medir</th><th class="n">30 dias</th></tr>
+    <tr><td><b>Melhorias rápidas implementadas</b></td><td>Itens "esforço baixo × impacto alto" do plano</td><td class="n">≥ 60%</td></tr>
+    <tr><td><b>VSD em uso</b></td><td>O fluxo futuro virou referência da operação?</td><td class="n">sim</td></tr>
+    <tr><td><b>Indicadores acompanhados pelo cliente</b></td><td>Lead time / produtividade medidos de forma autônoma</td><td class="n">≥ 1×</td></tr>
+    <tr><td><b>Aderência ao plano de ação</b></td><td>Ações concluídas ÷ previstas no plano</td><td class="n">registrar</td></tr>
+  </table>
+
+  <h2>Evolução do valor percebido pelo cliente <span class="sub">o momento de valor que o gerente torna explícito em cada etapa</span></h2>
+  <div class="stair">
+    <div style="height:38%"><span class="c">E1</span><b>Sabe o que será mapeado e qual meta de fluxo perseguir</b></div>
+    <div style="height:56%"><span class="c">E2</span><b>Enxerga o fluxo inteiro e onde o tempo e o estoque se perdem</b></div>
+    <div style="height:70%"><span class="c">E3</span><b>Vê o fluxo futuro e sabe o que mudar primeiro</b></div>
+    <div style="height:80%"><span class="c">E5</span><b>Vê os primeiros ganhos e tem um plano para seguir</b></div>
+    <div style="height:90%"><span class="c">E6</span><b>Tem tudo em um lugar e vê o ganho de fluxo medido</b></div>
+    <div class="g" style="height:100%"><span class="c">PÓS</span><b>Vê o fluxo rodando sem a EJEP, e quer a próxima família/área</b></div>
+  </div>
+</section>
+
+<!-- ============ 04 ETAPAS ============ -->
+<section class="view" id="v-etapas">
+  <div class="vh"><div><div class="num">04 · COMO ENTREGAR</div><h1>Mapa de etapas, entregas e qualidade</h1><p>O método padrão do MFV: as etapas que a V-Joy (2025) usa, com entradas, saídas e <b>critérios de qualidade</b> de cada uma. É igual em todo projeto. Aqui não se define semanas — a sequência e as dependências são fixas; o tamanho (horas e semanas) sai da <a class="go" data-v="dim">calculadora de dimensionamento</a>. Clique em uma etapa.</p></div></div>
+  <div class="stages" id="stages"></div>
+  <div class="seq" id="seq"></div>
+  <div class="detail" id="detail"></div>
+
+  <h2>Ferramentas do escopo <span class="t t-real">usadas na V-Joy</span></h2>
+  <div class="grid g4">
+    <div class="card"><div class="lbl">Estado atual</div><h3>VSM + Cronoanálise</h3><p>Mapa do fluxo de valor atual a partir dos tempos coletados em campo.</p></div>
+    <div class="card"><div class="lbl">Priorização</div><h3>GUT · Esforço × Impacto</h3><p>Escolher quais gargalos atacar primeiro.</p></div>
+    <div class="card"><div class="lbl">Estado futuro</div><h3>VSD</h3><p>Mapa do fluxo de valor futuro, com metas e novo fluxo.</p></div>
+    <div class="card"><div class="lbl">Implementação</div><h3>Plano de ação · PDCA</h3><p>Plano de melhorias priorizado e rotina de melhoria contínua.</p></div>
+  </div>
+</section>
+
+<!-- ============ 05 PESSOAS ============ -->
+<section class="view" id="v-pessoas">
+  <div class="vh"><div><div class="num">05 · COMO ENTREGAR</div><h1>Papéis, RACI e capacitação mínima</h1><p>Quatro papéis conduzem o projeto: o consultor executa, o gerente gerencia, o padrinho dá o olhar de qualidade e o head de CS cuida da satisfação do cliente durante a execução.</p></div></div>
+  <h2>Os quatro papéis</h2>
+  <div class="grid g4">
+    <div class="card" style="border-top:4px solid var(--red)"><div class="lbl">Execução</div><h3>Consultor</h3><p>Faz a cronoanálise, constrói o VSM e o VSD, o diagrama de espaguete e o plano de melhorias. Responde pelas entregas.</p></div>
+    <div class="card" style="border-top:4px solid var(--red)"><div class="lbl">Gerenciamento</div><h3>Gerente</h3><p>Conduz o projeto: cronograma, gates, prazo de validação, delimitação do fluxo e momentos de valor.</p></div>
+    <div class="card" style="border-top:4px solid var(--blu)"><div class="lbl">Qualidade</div><h3>Padrinho</h3><p>O olhar de qualidade: revisa as entregas contra os critérios, confere o padrão BPMN/VSM e aprova os gates.</p></div>
+    <div class="card" style="border-top:4px solid var(--grn)"><div class="lbl">Satisfação</div><h3>Head de CS</h3><p>Cuida da satisfação do cliente durante a execução: coletas, percepção de valor e a rotina de pós-projeto.</p></div>
+  </div>
+
+  <h2>Matriz RACI do escopo <span class="sub">R executa · A responde pelo resultado · C é consultado · I é informado</span></h2>
+  <table class="raci">
+    <tr><th style="width:40%">Atividade</th><th>Gerente</th><th>Consultor</th><th>Padrinho</th><th>Head de CS</th></tr>
+    <tr><td>Delimitar família/fluxo e dimensionar</td><td class="c"><span class="A">A</span> <span class="R">R</span></td><td class="c"><span class="C">C</span></td><td class="c"><span class="I">I</span></td><td class="c"><span class="I">I</span></td></tr>
+    <tr><td>TAP, prazo de validação e linha de base</td><td class="c"><span class="A">A</span></td><td class="c"><span class="R">R</span></td><td class="c"><span class="C">C</span></td><td class="c"><span class="C">C</span></td></tr>
+    <tr><td>Cronoanálise e mapa do estado atual (VSM)</td><td class="c"><span class="A">A</span></td><td class="c"><span class="R">R</span></td><td class="c"><span class="C">C</span></td><td class="c"><span class="I">I</span></td></tr>
+    <tr><td>Construir o fluxo futuro (VSD) e metas</td><td class="c"><span class="A">A</span></td><td class="c"><span class="R">R</span></td><td class="c"><span class="C">C</span></td><td class="c"><span class="I">I</span></td></tr>
+    <tr><td>Plano de melhorias (esforço × impacto)</td><td class="c"><span class="A">A</span></td><td class="c"><span class="R">R</span></td><td class="c"><span class="C">C</span></td><td class="c"><span class="I">I</span></td></tr>
+    <tr><td>Revisão de qualidade das entregas e gate</td><td class="c"><span class="C">C</span></td><td class="c"><span class="R">R</span></td><td class="c"><span class="A">A</span></td><td class="c"><span class="I">I</span></td></tr>
+    <tr><td>Coletas e percepção de valor do cliente</td><td class="c"><span class="C">C</span></td><td class="c"><span class="I">I</span></td><td class="c"><span class="I">I</span></td><td class="c"><span class="A">A</span> <span class="R">R</span></td></tr>
+    <tr><td>Pós-projeto: rotina estratégica e próxima área</td><td class="c"><span class="C">C</span></td><td class="c"><span class="C">C</span></td><td class="c"><span class="I">I</span></td><td class="c"><span class="A">A</span> <span class="R">R</span></td></tr>
+  </table>
+  <p class="src">O cliente entra com sponsor (aprova TAP e plano) e donos do processo (validam tempos e fluxo) — fora da RACI interna da EJEP.</p>
+
+  <h2>Capacitação mínima e índice de versatilidade <span class="t t-cal">competências propostas a partir da V-Joy</span></h2>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr">
+    <div>
+      <table class="vt" id="vt"></table>
+      <p class="src">Equipe de exemplo. Ajuste os níveis para ver o índice. Níveis: 0 nunca fez · 1 conhece · 2 faz com apoio · 3 faz sozinho · 4 ensina.</p>
+    </div>
+    <div>
+      <div class="kpi" style="margin-bottom:10px"><div class="lbl">Índice de versatilidade</div><div class="d" style="margin:4px 0 8px">Competências em que a pessoa atinge o nível mínimo ÷ total de competências do escopo.</div><div id="vres"></div></div>
+      <div class="callout c-amb"><b>Regra:</b> consultor entra no projeto com índice ≥ 75%. A equipe precisa cobrir 100% das competências. Cronoanálise e VSM são as mais críticas: sem elas, a capacitação vem antes da E2.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 DIMENSIONAMENTO ============ -->
+<section class="view" id="v-dim">
+  <div class="vh"><div><div class="num">06 · COMO DIMENSIONAR</div><h1>Calculadora de dimensionamento</h1><p>Serve só para <b>dimensionar o tamanho do projeto</b>: quantas horas e, a partir da capacidade do consultor, quantas semanas. O tamanho sai do tamanho do fluxo (famílias, processos, cronoanálise) — não de semanas digitadas. <span class="t t-cal">Coeficientes A CALIBRAR</span>: não há histórico de horas por etapa de MFV; os valores iniciais estão ajustados para um MFV típico fechar em ~9–10 semanas.</p></div></div>
+  <div class="calc">
+    <div class="form">
+      <div class="fsec" style="margin-top:0;border-top:0;padding-top:0">1 · O fluxo (tamanho do trabalho)</div>
+      <div class="fg"><label>Fluxos de valor (famílias) <span id="o-fam">1</span></label><input type="range" id="fam" min="1" max="4" value="1"><div class="hint">Cada família de produto é um fluxo quase independente.</div></div>
+      <div class="fg"><label>Processos no fluxo <span id="o-np">10</span></label><input type="range" id="np" min="3" max="30" value="10"><div class="hint">Caixas do VSM. É o principal motor do tamanho.</div></div>
+      <div class="fg"><label>Variabilidade do mix</label><div class="seg s3" id="var"><button data-v="1">Baixa</button><button data-v="1.15" class="on">Média</button><button data-v="1.3">Alta</button></div><div class="hint">Mais produtos correndo no fluxo = mapa mais complexo.</div></div>
+      <div class="fg"><label>Nível de detalhe do mapa</label><div class="seg" id="lvl"><button data-v="1.6">Macro</button><button data-v="2.4" class="on">Detalhado</button></div></div>
+      <div class="fsec">2 · Dados e campo (quanto coletar)</div>
+      <div class="fg"><label>Dados de tempo/volume do cliente</label><div class="seg s3" id="dad"><button data-v="0.5">Completos</button><button data-v="1" class="on">Parciais</button><button data-v="1.6">Nenhum</button></div><div class="hint">Menos dados = mais cronoanálise em campo.</div></div>
+      <div class="fg"><label>Turnos a observar</label><div class="seg s3" id="tur"><button data-v="1" class="on">1</button><button data-v="1.25">2</button><button data-v="1.45">3</button></div></div>
+      <div class="fsec">3 · A equipe (capacidade)</div>
+      <div class="fg"><label>Consultores <span id="o-nc">2</span></label><input type="range" id="nc" min="1" max="4" value="2"></div>
+      <div class="fg"><label>Horas reais por consultor/semana <span id="o-hc">4,5</span></label><input type="range" id="hc" min="3" max="10" value="4.5" step="0.5"><div class="hint">Capacidade produtiva real. No MP a execução é ~4,6 h (A CALIBRAR p/ MFV).</div></div>
+      <div class="fg"><label>Gerente (h/semana) <span id="o-hg">5</span></label><input type="range" id="hg" min="3" max="8" value="5" step="0.5"></div>
+      <div class="fsec">4 · O cliente (ritmo)</div>
+      <div class="fg"><label>Velocidade de validação</label><div class="seg s3" id="val"><button data-v="1" class="on">≤ 3 dias</button><button data-v="1.1">~1 semana</button><button data-v="1.25">&gt; 1 sem</button></div><div class="hint">Afeta o calendário, não o esforço.</div></div>
+    </div>
+
+    <div>
+      <div id="r-sum" class="callout c-dark" style="font-size:14px;margin-bottom:14px"></div>
+      <div class="grid g3">
+        <div class="kpi"><div class="v" id="r-h">—</div><div class="l">Horas de trabalho</div><div class="d">Etapas do método + 12% de gestão</div></div>
+        <div class="kpi"><div class="v" id="r-w">—</div><div class="l">Semanas (capacidade real)</div><div class="d" id="r-wd">—</div></div>
+        <div class="kpi"><div class="v" id="r-wp">—</div><div class="l">Semanas se planejar a 10 h/sem</div><div class="d">O cronograma otimista que não se sustenta na execução</div></div>
+      </div>
+      <h2>Como o tamanho é calculado <span class="sub">horas por etapa ÷ capacidade da equipe = semanas</span></h2>
+      <div class="callout c-blu" style="margin-bottom:14px">O <b>método é fixo</b>; só o tamanho muda. As horas de cada etapa dependem do <b>fluxo</b> (processos, famílias, variabilidade) e da <b>coleta</b> (dados, turnos). A soma, dividida pela <b>capacidade real da equipe por semana</b>, dá as semanas. Ajuste os parâmetros à esquerda.</div>
+
+      <h2>Comparação com a referência <span class="sub">poucos pontos reais — faixa a calibrar</span></h2>
+      <div class="card">
+        <div class="range-hist" id="hist"></div>
+        <div class="ticks"><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span><span>24 sem</span></div>
+        <div style="display:flex;gap:16px;font-size:11.5px;color:var(--mut);margin-top:8px;flex-wrap:wrap"><span>▮ faixa de referência 8–13 sem <span class="t t-cal">A CALIBRAR</span></span><span>| referência 10 sem</span><span style="color:var(--red)">● este projeto</span><span style="color:var(--blu)">● pontos reais (propostas/V-Joy)</span></div>
+        <div id="r-msg" style="margin-top:12px"></div>
+      </div>
+
+      <h2>Esforço por etapa <span class="sub">horas e alocação — sem custo</span></h2>
+      <div class="stack" id="stack"></div>
+      <table id="ctab"></table>
+      <p class="src">Coeficientes de horas (v0) <b>A CALIBRAR</b>: ajustados para um MFV típico (1 família, 10 processos, mix médio, dados parciais) fechar em ~9–10 semanas. Precisam de horas registradas por etapa no Monday.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 CONTROLE ============ -->
+<section class="view" id="v-controle">
+  <div class="vh"><div><div class="num">07 · COMO CONTROLAR</div><h1>Execução, riscos e acompanhamento</h1><p>Indicadores internos de execução, riscos que já apareceram em MFV reais e o board padrão no Monday.</p></div></div>
+  <h2>Indicadores de execução</h2>
+  <table>
+    <tr><th style="width:18%">Indicador</th><th style="width:30%">Fórmula</th><th>Meta</th><th>Alerta</th><th>Crítico</th><th style="width:22%">Resposta</th></tr>
+    <tr><td><b>Eficiência de horas</b></td><td class="mono">h executadas ÷ h planejadas (etapa)</td><td><span class="t t-ok">85–115%</span></td><td><span class="t t-cal">70–85 · 115–130</span></td><td><span class="t t-prop">&lt;70 · &gt;130</span></td><td>Revisar alocação; registrar para recalibrar a calculadora.</td></tr>
+    <tr><td><b>Atraso de etapa</b></td><td class="mono">dias entre data prevista e gate</td><td><span class="t t-ok">≤ 3 dias</span></td><td><span class="t t-cal">4–10</span></td><td><span class="t t-prop">&gt; 10</span></td><td>Replanejar com o gerente e comunicar o sponsor.</td></tr>
+    <tr><td><b>Retrabalho</b></td><td class="mono">entregas com &gt;1 rodada de validação ÷ entregas</td><td><span class="t t-ok">≤ 20%</span></td><td><span class="t t-cal">21–35%</span></td><td><span class="t t-prop">&gt; 35%</span></td><td>Rever critério de qualidade e capacitação.</td></tr>
+    <tr><td><b>Tempo de validação</b></td><td class="mono">dias entre envio e validação do cliente</td><td><span class="t t-ok">≤ 3 dias úteis</span></td><td><span class="t t-cal">4–7</span></td><td><span class="t t-prop">&gt; 7</span></td><td>Acionar sponsor com base no prazo da TAP.</td></tr>
+    <tr><td><b>Dados de tempo disponíveis</b></td><td class="mono">pontos de cronoanálise feitos ÷ previstos</td><td><span class="t t-ok">100%</span></td><td><span class="t t-cal">80–99%</span></td><td><span class="t t-prop">&lt; 80%</span></td><td>Sem tempo, não há VSM: bloquear gate da E2.</td></tr>
+    <tr><td><b>Desvio de escopo</b></td><td class="mono">processos reais (E2) ÷ dimensionados</td><td><span class="t t-ok">≤ 110%</span></td><td><span class="t t-cal">111–120%</span></td><td><span class="t t-prop">&gt; 120%</span></td><td>Replanejar ou segunda fase priorizada.</td></tr>
+  </table>
+
+  <h2>Riscos do escopo <span class="t t-real">recorrentes em MFV reais</span></h2>
+  <table>
+    <tr><th style="width:22%">Risco</th><th style="width:20%">Evidência</th><th>Prob.</th><th>Impacto</th><th style="width:16%">Sinal precoce</th><th style="width:26%">Resposta padrão</th></tr>
+    <tr><td><b>Cliente só vê valor no estado futuro</b></td><td>Bernardinho: "não viu as entregas de mapeamento"</td><td><span class="t t-prop">Alta</span></td><td><span class="t t-prop">Alto</span></td><td>Baixo engajamento na E2</td><td>Tornar explícito o ganho já no VSM atual (gargalos, lead time).</td></tr>
+    <tr><td><b>Dados de tempo/volume indisponíveis</b></td><td>relatos de PCP sem dados estruturados</td><td><span class="t t-prop">Alta</span></td><td><span class="t t-prop">Alto</span></td><td>Cliente não tem tempos de ciclo</td><td>Definir fonte dos tempos na TAP; dimensionar cronoanálise pela equipe.</td></tr>
+    <tr><td><b>Demanda de PCP/operacional extrapola</b></td><td>Sardinha II: "demandas operacionais de PCP"</td><td><span class="t t-cal">Média</span></td><td><span class="t t-prop">Alto</span></td><td>Pedido de PCP em reunião</td><td>Registrar e encaminhar para o escopo de Estoques/PCP, ou registrar como exceção.</td></tr>
+    <tr><td><b>Equipe sem domínio técnico</b></td><td>VSM, VSD e cronoanálise são técnicas</td><td><span class="t t-prop">Alta</span></td><td><span class="t t-prop">Alto</span></td><td>Índice de versatilidade &lt; 75%</td><td>Capacitação antes da E2; modelos de entrega padrão.</td></tr>
+    <tr><td><b>Validação lenta do cliente</b></td><td>recorrente nos escopos da EJEP</td><td><span class="t t-cal">Média</span></td><td><span class="t t-prop">Alto</span></td><td>2 validações acima do prazo da TAP</td><td>Prazo de 3 dias na TAP; validação em reunião, não por e-mail.</td></tr>
+    <tr><td><b>Fluxo mal delimitado na venda</b></td><td>escopo vendido como "a linha/o setor"</td><td><span class="t t-prop">Alta</span></td><td><span class="t t-prop">Alto</span></td><td>Desvio de processos &gt; 110%</td><td>Calculadora na venda; conferência na E2.</td></tr>
+  </table>
+
+  <h2>Forma de acompanhamento: board padrão no Monday</h2>
+  <div class="mb">
+    <div class="mtop"><b>MFV · [Cliente] · [Semestre]</b><span class="t t-gray">Template do escopo</span><span style="margin-left:auto;font-size:11.5px;color:var(--mut)">Exemplo ilustrativo</span></div>
+    <div class="mg">
+      <div class="mr h"><div>Entrega</div><div>Responsável</div><div>Status</div><div>H plan.</div><div>H exec.</div><div>Validação</div><div>Piso</div><div>Gate</div></div>
+      <h5 style="margin:10px 0 6px"><i style="background:#579bfc"></i>E2 · Mapeamento do estado atual</h5>
+      <div class="mr"><div>Cronoanálise da linha</div><div>Consultor A</div><div><span class="st s1">Validado</span></div><div class="flag">10</div><div class="flag">11</div><div class="flag">2 d</div><div>☑</div><div class="flag">110% ok</div></div>
+      <div class="mr"><div>Mapa do Fluxo de Valor Atual (VSM)</div><div>Consultor B</div><div><span class="st s3">Em validação</span></div><div class="flag">8</div><div class="flag">6</div><div class="flag">—</div><div>☑</div><div class="flag">—</div></div>
+      <h5 style="margin:12px 0 6px"><i style="background:var(--red)"></i>E3 · Levantamento de melhorias</h5>
+      <div class="mr"><div>Priorização de gargalos (GUT)</div><div>Consultor A</div><div><span class="st s2">Em andamento</span></div><div class="flag">4</div><div class="flag">3</div><div class="flag">—</div><div>☐</div><div class="flag">—</div></div>
+      <div class="mr"><div>Mapa do Fluxo de Valor Futuro (VSD)</div><div>Consultor B</div><div><span class="st s5">Retrabalho</span></div><div class="flag">8</div><div class="flag">12</div><div class="flag">8 d</div><div>☐</div><div class="flag">150% ⚠</div></div>
+      <div class="mr"><div>Plano de melhorias (esforço × impacto)</div><div>Consultor A</div><div><span class="st s4">Não iniciado</span></div><div class="flag">6</div><div class="flag">0</div><div class="flag">—</div><div>☐</div><div class="flag">—</div></div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><div class="lbl">Estrutura</div><h3>Grupos = etapas · itens = entregas</h3><p>Colunas de horas planejadas e executadas por entrega, dias de validação e marcação de piso.</p></div>
+    <div class="card"><div class="lbl">Cadência</div><h3>Atualização semanal</h3><p>Consultores atualizam até sexta. Gerente e padrinho revisam o gate no fim de cada etapa.</p></div>
+    <div class="card"><div class="lbl">Uso dos dados</div><h3>Recalibração semestral</h3><p>H plan. × H exec. por entrega viram os primeiros coeficientes reais da calculadora de MFV.</p></div>
+  </div>
+</section>
+
+<!-- ============ 08 POS ============ -->
+<section class="view" id="v-pos">
+  <div class="vh"><div><div class="num">08 · DEPOIS DO PROJETO</div><h1>Pós-projeto: 1 mês de gestão da rotina estratégica</h1><p>Depois da entrega, um mês de acompanhamento que aplica <b>gestão da rotina estratégica</b>: analisar os indicadores definidos no projeto junto com o cliente e transformar a leitura em planos de ação. É onde o ganho se sustenta e onde nasce a recompra.</p></div></div>
+  <div class="cmp">
+    <div><span class="t t-real">Hoje</span><h4>Acompanhamento é exceção</h4><ul><li>Só a V-Joy prevê "acompanhamento pós projeto" — e de forma genérica.</li><li>Nenhum MFV com coleta tem indicador de resultado fechado.</li><li>A recompra acontece (Amorzinho: "poderia ter um projeto maior"), mas sem ser provocada.</li></ul></div>
+    <div><span class="t t-prop">Padrão</span><h4>1 mês de rotina estratégica</h4><ul><li>Reunião(ões) de análise dos indicadores com o cliente.</li><li>Leitura vira plano de ação com responsável e prazo.</li><li>Fecha com registro para case e a "próxima família/área".</li></ul></div>
+  </div>
+  <h2>O ciclo do mês <span class="sub">analisar indicadores → decidir ações → acompanhar</span></h2>
+  <div class="pos">
+    <div class="pc f"><div class="d">Entrada · fim do projeto</div><h4>Rotina combinada</h4><ul><li>Dono do fluxo e dos indicadores</li><li>Indicadores e linha de base do E2</li><li>Entregas centralizadas (Google Sites)</li></ul></div>
+    <div class="pc"><div class="d">Análise · indicadores</div><h4>Ler os dados</h4><ul><li>Lead time / produtividade vs linha de base</li><li>VSD está sendo usado?</li><li>Melhorias rápidas saíram do papel?</li></ul></div>
+    <div class="pc"><div class="d">Decisão · com o cliente</div><h4>Planos de ação</h4><ul><li>Cada desvio vira ação com dono e prazo</li><li>Ajuste do fluxo futuro, se preciso</li><li>Rotina de revisão (PDCA) combinada</li></ul></div>
+    <div class="pc"><div class="d">Saída · 1 mês</div><h4>Resultado e próxima área</h4><ul><li>Ganho registrado para case</li><li>Outras famílias/áreas não mapeadas</li><li>Oportunidade encaminhada ao comercial</li></ul></div>
+  </div>
+  <div class="callout c-blu" style="margin-top:14px"><span class="t t-real">Dado real</span> &nbsp;A recompra natural do MFV é a <b>próxima família de produtos</b> ou o avanço para Layout/PCP. A V-Joy já nasce MFV+Layout, e a Sardinha II somou MFV+PCP+Estoques — sinal de que o fluxo puxa escopos vizinhos.</div>
+  <h2>Quem conduz</h2>
+  <table>
+    <tr><th>Momento</th><th>Responsável EJEP</th><th>Cliente</th><th>Registro</th></tr>
+    <tr><td>Rotina combinada (fim do projeto)</td><td>Gerente + Head de CS</td><td>Sponsor + dono do fluxo</td><td>Termo de encerramento</td></tr>
+    <tr><td>Análise de indicadores</td><td>Head de CS (apoio do gerente)</td><td>Dono do fluxo</td><td>Base de CS · leitura dos indicadores</td></tr>
+    <tr><td>Planos de ação</td><td>Head de CS</td><td>Sponsor + dono do fluxo</td><td>Plano de ação registrado</td></tr>
+    <tr><td>Fechamento (1 mês)</td><td>Head de CS + gerente</td><td>Sponsor</td><td>Base de CS · case · oportunidade</td></tr>
+  </table>
+</section>
+
+<!-- ============ 09 PADRAO ============ -->
+<section class="view" id="v-padrao">
+  <div class="vh"><div><div class="num">09 · CONTROLE DO PADRÃO</div><h1>Variações permitidas e ciclo de revisão</h1><p>O que a EJEP já vendeu junto com MFV mostra o que é só tamanho (parâmetro) e o que é outro escopo. O método é um só: varia o quanto, não o como.</p></div></div>
+  <h2>O que é parâmetro e o que é escopo à parte <span class="sub">o método é um só; o que varia é só o tamanho</span></h2>
+  <table>
+    <tr><th style="width:16%">Tipo</th><th style="width:34%">Item</th><th style="width:32%">Visto em</th><th>Decisão</th></tr>
+    <tr><td><span class="t t-real">Parâmetro</span></td><td>Famílias/fluxos, processos, variabilidade, dados, turnos</td><td class="mono">todas as propostas</td><td>Entra na calculadora</td></tr>
+    <tr><td><span class="t t-gray">Escopo vizinho</span></td><td>Layout (planta baixa, AutoCAD)</td><td class="mono">V-Joy, Smartdoors (Com/Sem Layout)</td><td>Ficha própria — não é MFV</td></tr>
+    <tr><td><span class="t t-gray">Escopo vizinho</span></td><td>Estoques e PCP</td><td class="mono">Sardinha II (MFV+PCP+Estoques)</td><td>Ficha própria — não é MFV</td></tr>
+    <tr><td><span class="t t-gray">Escopo vizinho</span></td><td>Implementação física acompanhada</td><td class="mono">V-Joy (plano de implementação)</td><td>Serviço à parte</td></tr>
+    <tr><td><span class="t t-gray">Combinação</span></td><td>MFV + Mapeamento de Processos</td><td class="mono">Bernardinho (MP+MFV)</td><td>Soma de dois escopos</td></tr>
+    <tr><td><span class="t t-gray">Exceção</span></td><td>TRF / estudo de tempos estendido</td><td class="mono">cotton (MFV+TRF, histórico)</td><td>Exceção registrada</td></tr>
+  </table>
+
+  <h2>Atenção: MFV puxa escopos vizinhos</h2>
+  <div class="callout c-amb"><b>Layout, Estoques e PCP aparecem colados ao MFV</b> (V-Joy nasce MFV+Layout; Sardinha II é MFV+PCP+Estoques). Por isso o MFV padrão é <b>só o fluxo</b>: quando o cliente também precisa de Layout ou Estoques, vende-se o escopo vizinho junto (soma de escopos), cada um com sua ficha e seu método. Layout e Custos têm ficha própria nesta mesma série.</div>
+
+  <h2>Checklist do piso <span class="sub">gates de fim de etapa</span></h2>
+  <div class="grid g3" id="gates"></div>
+
+  <h2>Ciclo de revisão do padrão</h2>
+  <div class="stages" style="grid-template-columns:repeat(5,1fr)">
+    <div class="stg"><span class="c">1</span><b>Projeto roda com o piso</b><span class="w">variações e horas registradas no Monday</span></div>
+    <div class="stg"><span class="c">2</span><b>Retro de encerramento</b><span class="w">exceções, relatos, gates não cumpridos</span></div>
+    <div class="stg"><span class="c">3</span><b>Guardião consolida</b><span class="w">fim de cada semestre</span></div>
+    <div class="stg"><span class="c">4</span><b>Decisão</b><span class="w">vira parâmetro, vira piso ou é descartada</span></div>
+    <div class="stg new"><span class="c">5</span><b>Nova versão da ficha</b><span class="w">calculadora recalibrada</span></div>
+  </div>
+  <table style="margin-top:14px">
+    <tr><th>Versão</th><th>Quando</th><th>Mudança</th></tr>
+    <tr><td class="mono">0.1</td><td>26.2</td><td>Rascunho a partir de 3 coletas de MFV, proposta V-Joy 2025 e propostas históricas.</td></tr>
+    <tr><td class="mono">0.2</td><td>26.2</td><td>Proposta de valor 27.1 (redução de custo), etapas sem semanas + critérios de qualidade, RACI de 4 papéis, pós-projeto como rotina estratégica.</td></tr>
+    <tr><td class="mono">1.0</td><td>início de 27.1</td><td>Piloto em 1 ou 2 MFV: piso, calculadora, gates, indicadores de fluxo e pós-projeto.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 10 FONTES ============ -->
+<section class="view" id="v-fontes">
+  <div class="vh"><div><div class="num">10 · FONTES E LIMITAÇÕES</div><h1>De onde vêm os números</h1><p>O que é dado real, o que é proposta e o que ainda precisa de calibração. O MFV tem base pequena — isso está marcado em cada ponto.</p></div></div>
+  <table>
+    <tr><th style="width:26%">Fonte</th><th style="width:34%">O que foi usado</th><th>Limitação</th></tr>
+    <tr><td><b>Coletas de CS 2024–2025</b> (campo "solução")</td><td>3 MFV identificados: Amorzinho, Sardinha II, Bernardinho — NPS, segmento</td><td>Só projetos com coleta. O escopo não é registrado na base de vendas, então o total real de MFV é maior e desconhecido.</td></tr>
+    <tr><td><b>Proposta V-Joy 2025</b> (MFV + Layout)</td><td>Etapas, entregas, ferramentas (VSM, VSD, cronoanálise, espaguete, SLP, GUT, PDCA) e premissas</td><td>1 proposta, e com Layout junto — o "Layout futuro" foi separado como módulo.</td></tr>
+    <tr><td><b>Propostas históricas de MFV</b> (Creme, Plástico III, cotton, intelbras, Christmas)</td><td>Confirmação da estrutura clássica do MFV (estado atual → futuro)</td><td>De 2014–2016 e de outras EJs — usadas só para checar a lógica das etapas.</td></tr>
+    <tr><td><b>Relatos ESAT / Check UP 26.1</b></td><td>Sinais qualitativos (PCP, "não viu as entregas de mapeamento")</td><td>Poucos relatos tratam de MFV; leitura interpretativa.</td></tr>
+    <tr><td><b>Dados de mercado 2027</b></td><td>Selic 12,75%, dólar R$ 5,45, IPCA 5%, PIB 1,02% (Boletim Focus, 16/11/2026); reforma tributária CBS/IBS jan/2027 (CNN, InvestNews, Jornal Contábil)</td><td>Projeções de mercado — mudam a cada semana. Datadas na própria aba.</td></tr>
+  </table>
+  <h2>O que ainda não existe e esta ficha passa a gerar</h2>
+  <div class="grid g4">
+    <div class="card"><h3>Nº de MFV vendidos</h3><p>A base não rotula escopo. Sem isso, participação e recompra do MFV são estimativa.</p></div>
+    <div class="card"><h3>Horas por etapa de MFV</h3><p>Hoje não existem. O board do Monday passa a registrar por entrega — base dos coeficientes reais.</p></div>
+    <div class="card"><h3>Lead time e produtividade antes/depois</h3><p>Nenhum MFV tem. Passa a ser medido em todo projeto (E2 e pós).</p></div>
+    <div class="card"><h3>Faixa de duração real</h3><p>Só há a referência de ~10 semanas. A faixa 8–13 sem é a calibrar com os pilotos.</p></div>
+  </div>
+  <div class="foot"><span>EJEP · Empresa Júnior de Engenharia de Produção · UFSC</span><span>Ficha de Escopo MFV · v0.2 · rascunho para discussão</span></div>
+</section>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(n,d=0)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* ---------- router ---------- */
+const titles={visao:'Visão geral',prop27:'Proposta de valor 27.1',valor:'Dores e premissas',resultado:'Indicadores e resultado',etapas:'Mapa de etapas e qualidade',pessoas:'Papéis, RACI e capacitação',dim:'Calculadora de dimensionamento',controle:'Execução, riscos e Monday',pos:'Pós-projeto (rotina estratégica)',padrao:'Variações e revisão',fontes:'Fontes e limitações'};
+function go(v){if(!titles[v])v='visao';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#crumb').textContent=titles[v];window.scrollTo(0,0);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
+$$('#nav a').forEach(a=>a.onclick=()=>go(a.dataset.v));
+document.addEventListener('click',e=>{const g=e.target.closest('.go');if(g){e.preventDefault();go(g.dataset.v)}});
+/* ---------- MFV count ---------- */
+(function(){const D=[['2024',2,'Amorzinho (MFV), Sardinha II (MFV+PCP+Estoques)'],['2025',1,'Bernardinho (MP+MFV)'],['2026','?','propostas em aberto — sem coleta ainda']];
+let h='';D.forEach(([y,n,txt])=>{const w=(n==='?'?12:n*22);h+=`<div class="hb" style="grid-template-columns:70px 1fr 240px"><span><b>${y}</b></span><div class="tr"><div class="f" style="width:${w}%"></div></div><span class="val" style="text-align:left;font-family:Inter;color:var(--mut);font-size:11.5px">${n} · ${txt}</span></div>`});
+$('#mfvcount').innerHTML=h+'<div class="src">Só o campo "solução" das coletas rotula o escopo — é um piso. O nº real de MFV vendidos não é recuperável nas fontes disponíveis.</div>'})();
+/* ---------- stages ---------- */
+const ST=[
+{c:'E1',n:'Alinhamento Estratégico',
+ hoje:'Expectativas, TAP, objetivo, restrições e especificidades do fluxo (V-Joy).',
+ in:['Proposta assinada','Notas do diagnóstico de venda: objetivo, família/fluxo e meta'],
+ out:['TAP aprovada, com prazo de validação do cliente','Família de produtos / fluxo a mapear delimitado','Meta do fluxo definida (ex.: capacidade da linha)','Linha de base de indicadores (lead time/produtividade, se houver)'],
+ qual:['TAP com objetivo mensurável e meta de fluxo explícita','Fluxo/família delimitado por escrito','Alinhamento feito com o decisor, não só com quem executa'],
+ crit:['A dor é de fluxo/produtividade? Se for só processo administrativo, é MP; se for só arranjo físico, é Layout.','Delimitar 1 família/fluxo: é a unidade que dimensiona o projeto.','O cliente tem os dados de tempo e volume, ou a equipe vai cronometrar?'],
+ dep:'—',moment:'Sabe o que será mapeado e qual meta de fluxo perseguir.',
+ gate:['TAP aprovada','Fluxo/família delimitado','Prazo de validação acordado','Fonte dos tempos definida']},
+{c:'E2',n:'Mapeamento do Estado Atual',
+ hoje:'Entendimento do processo, cronoanálise e Mapa do Fluxo de Valor Atual (V-Joy).',
+ in:['TAP','Acesso ao chão de fábrica / processo','Dados de tempo e volume (ou janela para cronoanálise)'],
+ out:['Entendimento do processo: etapas, variáveis do fluxo e máquinas','Cronoanálise: tempos de ciclo coletados','Mapa do Fluxo de Valor Atual (VSM) validado','Indicadores atuais: lead time, estoque em processo'],
+ qual:['VSM em notação padrão e consistente: os tempos somam o lead time','Cronoanálise com nº mínimo de ciclos por processo','Tempos coletados em observação real, não estimados','Mapa validado pelos donos do processo'],
+ crit:['Mapear como o fluxo é hoje; observar pelo menos uma execução real.','Separar o tempo que agrega valor do que não agrega.','Marcar onde o fluxo trava: esperas, estoques, retrabalho.'],
+ dep:'E1 concluída',moment:'Enxerga o fluxo inteiro e onde o tempo e o estoque se perdem.',
+ gate:['VSM atual validado','Cronoanálise concluída','Indicadores atuais medidos']},
+{c:'E3',n:'Levantamento de Melhorias',
+ hoje:'Análise do MFV, priorização (GUT, Esforço×Impacto) e construção do VSD futuro (V-Joy).',
+ in:['VSM atual','Indicadores de produtividade'],
+ out:['Lista de gargalos e oportunidades','Priorização (Matriz GUT / Esforço × Impacto)','Mapa do Fluxo de Valor Futuro (VSD)','Metas do estado futuro'],
+ qual:['VSD com metas quantificadas e ligado a indicadores','Priorização rastreável: matrizes preenchidas com critério','Cada melhoria é factível para o cliente, com dono'],
+ crit:['Todo gargalo vira oportunidade com dono e prazo.','Priorizar o que o cliente consegue implementar.','Ligar cada melhoria a um indicador (lead time, produtividade).'],
+ dep:'E2 concluída',moment:'Vê o fluxo futuro e sabe o que mudar primeiro.',
+ gate:['VSD validado','Oportunidades priorizadas','Metas do estado futuro definidas']},
+{c:'E4',n:'Implementação e Avaliação',
+ hoje:'Plano de melhorias de curto/médio prazo e avaliação dos resultados; PDCA (V-Joy).',
+ in:['VSD','Melhorias priorizadas'],
+ out:['Plano de implementação (curto/médio prazo) com responsáveis','Resultados avaliados: produtividade, performance, qualidade, disponibilidade','Rotina de melhoria contínua (PDCA)'],
+ qual:['Plano com responsável e prazo por item','Resultados medidos contra a linha de base do E2','Ganhos atribuíveis às mudanças, não a sazonalidade'],
+ crit:['Traduzir cada melhoria em tempo, produtividade ou estoque.','Priorizar o que o cliente consegue tocar sozinho.','Avaliar o ganho contra a linha de base do E2.'],
+ dep:'E3 concluída',moment:'Vê os primeiros ganhos e tem um plano para seguir.',
+ gate:['Plano com dono e prazo','Resultados medidos vs linha de base']},
+{c:'E5',n:'Acompanhamento e Finalização',
+ hoje:'Validação final e entrega centralizada no Google Sites (V-Joy).',
+ in:['Todas as entregas validadas'],
+ out:['Validação e ajustes finais','Entrega final centralizada (Google Sites)','Relatório com indicadores antes × depois','Rotina combinada e pós-projeto agendado'],
+ qual:['Entregas centralizadas e acessíveis ao cliente','Relatório mostra o antes × depois dos indicadores','Rotina de manutenção combinada, com dono definido'],
+ crit:['Mostrar a mudança nos indicadores, mesmo que parcial.','Deixar claro quem mantém o VSD e os indicadores.'],
+ dep:'E5 concluída',moment:'Tem tudo em um lugar e vê o ganho de fluxo medido.',
+ gate:['Termo de encerramento','Resultado registrado','Pós-projeto agendado']},
+{c:'PÓS',n:'Rotina estratégica (1 mês)',nw:true,
+ hoje:'Não existe como padrão. Só a V-Joy prevê "acompanhamento pós projeto".',
+ in:['Rotina combinada na E6','Indicadores e linha de base'],
+ out:['Análise dos indicadores com o cliente','Planos de ação com dono e prazo','Ganho registrado para case','Próxima família/área encaminhada ao comercial'],
+ qual:['Reunião conduzida com análise de dados, não impressão','Cada desvio vira ação com responsável','Indicadores atualizados e comparados à linha de base'],
+ crit:['O fluxo futuro está sendo usado ou só foi entregue?','A melhoria rápida saiu do papel? Se não, por quê?'],
+ dep:'E6 concluída',moment:'Vê o fluxo rodando sem a EJEP, e quer a próxima família/área.',
+ gate:['Análise de indicadores feita','Plano de ação registrado','Oportunidade registrada']}
+];
+let cur=1;
+function renderStages(){
+ $('#stages').innerHTML=ST.map((s,i)=>`<div class="stg ${s.nw?'new':''} ${s.mod?'mod':''} ${i===cur?'on':''}" data-i="${i}"><span class="c">${s.c}${s.nw?' · 1 MÊS':''}${s.mod?' · MÓDULO':''}</span><b>${s.n}</b><span class="w">${s.mod?'quando há Layout':s.nw?'após a entrega':'etapa do núcleo'}</span></div>`).join('');
+ $$('#stages .stg').forEach(e=>e.onclick=()=>{cur=+e.dataset.i;renderStages()});
+ // sequence strip
+ let sq='';ST.forEach((s,i)=>{const cl=s.nw?'new':s.mod?'mod':(i===cur?'on':'');sq+=`<span class="sq ${cl}">${s.c}</span>`;if(i<ST.length-1)sq+='<span class="ar">→</span>'});
+ $('#seq').innerHTML=sq;
+ const s=ST[cur];
+ $('#detail').innerHTML=`<div class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="mono" style="color:var(--red);font-weight:600">${s.c}</span><h3 style="margin:0;font-size:17px">${s.n}</h3></div>
+  <div class="callout c-blu" style="margin-bottom:14px"><span class="t t-real">Hoje</span> &nbsp;${s.hoje}</div>
+  <div class="dsec"><span class="lbl">Entradas (inputs)</span><ul class="dlist q">${s.in.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="dsec"><span class="lbl">Entregas mínimas / saídas (outputs)</span><ul class="dlist">${s.out.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="dsec" style="margin:0"><span class="lbl">Depende de</span><div style="font-size:13px">${s.dep}</div></div>
+ </div>
+ <div>
+  <div class="moment" style="margin-bottom:12px"><span class="lbl">Momento de valor para o cliente</span><b>${s.moment}</b></div>
+  <div class="card" style="margin-bottom:12px"><span class="lbl">Critérios de qualidade · entregas e processo</span><ul class="dlist ql" style="margin-top:6px">${s.qual.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card" style="margin-bottom:12px"><span class="lbl">Operação consultiva · o que interpretar</span><ul class="dlist q" style="margin-top:6px">${s.crit.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><span class="lbl">Gate do piso</span><ul class="dlist gk" style="margin-top:6px">${s.gate.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ </div>`;
+}
+renderStages();
+$('#gates').innerHTML=[[0,1],[2,3],[4,5]].map(p=>`<div class="card"><div class="lbl">Gate ${ST[p[0]].c}–${ST[p[1]].c}</div><ul class="dlist gk" style="margin-top:6px">${[...ST[p[0]].gate,...ST[p[1]].gate].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+/* ---------- versatility ---------- */
+const COMP=[['Cronoanálise (coleta de tempos)',3,3],['Mapa do Fluxo de Valor Atual (VSM)',3,3],['Construção do Fluxo Futuro (VSD)',3,3],['Priorização (GUT / Esforço×Impacto)',2,3],['Indicadores de fluxo (lead time, produtividade)',2,3],['Diagrama de espaguete / SLP (Layout)',1,2],['Plano de melhorias e PDCA',2,3],['Google Sites / centralização e validação',2,2]];
+const TEAM=[['Gerente','g',[3,3,3,3,3,2,3,2]],['Consultor 1','c',[2,2,1,1,1,0,1,2]],['Consultor 2','c',[3,3,2,2,1,1,2,1]]];
+function renderVT(){
+ let h='<tr><th style="width:36%">Competência</th><th>Mín. cons.</th><th>Mín. ger.</th>'+TEAM.map(t=>`<th>${t[0]}</th>`).join('')+'</tr>';
+ COMP.forEach((c,i)=>{h+=`<tr><td><b>${c[0]}</b></td><td class="n"><span class="lv">${[1,2,3,4].map(k=>`<i class="${k<=c[1]?'on':''}"></i>`).join('')}</span></td><td class="n"><span class="lv">${[1,2,3,4].map(k=>`<i class="${k<=c[2]?'on':''}"></i>`).join('')}</span></td>`+
+  TEAM.map((t,j)=>{const min=t[1]==='g'?c[2]:c[1];const ok=t[2][i]>=min;return `<td class="${ok?'okc':'noc'}"><select data-j="${j}" data-i="${i}">${[0,1,2,3,4].map(v=>`<option ${v===t[2][i]?'selected':''}>${v}</option>`).join('')}</select></td>`}).join('')+'</tr>'});
+ $('#vt').innerHTML=h;
+ $$('#vt select').forEach(s=>s.onchange=()=>{TEAM[+s.dataset.j][2][+s.dataset.i]=+s.value;renderVT()});
+ let r='';TEAM.forEach(t=>{const ok=COMP.filter((c,i)=>t[2][i]>=(t[1]==='g'?c[2]:c[1])).length;const p=Math.round(ok/COMP.length*100);r+=`<div class="hb" style="grid-template-columns:90px 1fr 46px"><span>${t[0]}</span><div class="tr"><div class="f ${p>=75?'b':''}" style="width:${p}%;background:${p>=75?'var(--grn)':'var(--red)'}"></div></div><span class="val">${p}%</span></div>`});
+ const cov=COMP.filter((c,i)=>TEAM.some(t=>t[2][i]>=c[1])).length;
+ r+=`<div style="margin-top:10px;font-size:12.5px"><b>Cobertura da equipe:</b> <span class="mono">${cov}/${COMP.length}</span> ${cov===COMP.length?'<span class="t t-ok">ok</span>':'<span class="t t-prop">capacitar antes da E2</span>'}</div>`;
+ $('#vres').innerHTML=r;
+}
+renderVT();
+/* ---------- calculator (dimensionamento do método, sem custo, sem módulos) ---------- */
+const segv=id=>+$('#'+id+' button.on').dataset.v;
+$$('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');calc()}));
+['fam','np','nc','hc','hg'].forEach(id=>{const e=$('#'+id);e.addEventListener('input',calc);e.addEventListener('change',calc)});
+function calc(){
+ const fam=+$('#fam').value,np=+$('#np').value;
+ const varb=segv('var'),LV=segv('lvl'),dad=segv('dad'),tur=segv('tur'),vf=segv('val');
+ const nc=+$('#nc').value,hc=+$('#hc').value,hg=+$('#hg').value;
+ ['fam','np','nc'].forEach(k=>$('#o-'+k).textContent=$('#'+k).value);$('#o-hc').textContent=fmt(hc,1);$('#o-hg').textContent=fmt(hg,1);
+ const famF=1+(fam-1)*0.7;
+ const e2map=(8+np*LV*varb)*famF, e2crono=(np*1.2*dad*tur)*famF;
+ const st=[['E1 Alinhamento',10,'#c95b4f'],
+   ['E2 Estado atual · mapa (VSM)',e2map,'#b0403a'],
+   ['E2 Estado atual · cronoanálise',e2crono,'#9c3b33'],
+   ['E3 Levantamento de melhorias (VSD)',(14+np*0.8*varb)*famF,'#8f1d1d'],
+   ['E4 Implementação e avaliação',16,'#6e1414'],
+   ['E5 Finalização',12,'#4a0f0f'],
+   ['Pós-projeto (rotina estratégica)',6,'#1e8a5a']];
+ const core=st.reduce((a,r)=>a+r[1],0),ges=core*0.12,tot=core+ges;
+ const cap=nc*hc+hg,capP=nc*10+hg;
+ const wk=Math.max(1,Math.round((tot-6)/cap*vf)), wkP=Math.max(1,Math.round((tot-6)/capP*vf));
+ $('#r-h').innerHTML=fmt(tot)+' <small>h</small>';$('#r-w').innerHTML=wk+' <small>sem</small>';$('#r-wp').innerHTML=wkP+' <small>sem</small>';
+ $('#r-wd').textContent=`${fmt(cap,1)} h/sem da equipe · + pós-projeto de 1 mês`;
+ const dadTxt={0.5:'completos',1:'parciais',1.6:'ausentes'}[dad]||'parciais';
+ $('#r-sum').innerHTML=`Fluxo de <b>${np} processos</b> em <b>${fam} família(s)</b>, dados <b>${dadTxt}</b>, equipe de <b>${nc} consultor(es)</b> a ${fmt(hc,1)} h/sem → <b>~${wk} semanas</b> e <b>${fmt(tot)} h</b> de trabalho.`;
+ const X=v=>Math.min(100,v/24*100);
+ const realPts=[9,10,10.5];
+ let ptsHtml=realPts.map(p=>`<div class="pt" style="left:${X(p)}%"></div>`).join('');
+ $('#hist').innerHTML=`<div class="axis"></div><div class="iqr" style="left:${X(8)}%;width:${X(13)-X(8)}%"></div><div class="med" style="left:${X(10)}%"></div>${ptsHtml}<div class="me2" style="left:${X(wkP)}%"></div><div class="me" style="left:${X(wk)}%"></div>`;
+ let m='';
+ if(fam>1)m+=`<div class="callout c-amb" style="margin-bottom:8px"><b>${fam} famílias/fluxos:</b> cada fluxo extra é quase um projeto. Considerar fases, sendo a 2ª a "próxima família".</div>`;
+ if(np>20)m+=`<div class="callout c-amb" style="margin-bottom:8px"><b>${np} processos:</b> fluxo grande. Dividir por família ou reduzir o nível de detalhe.</div>`;
+ if(wk>13)m+=`<div class="callout c-amb" style="margin-bottom:8px"><b>${wk} semanas:</b> acima da faixa de referência (8–13). Aumentar a equipe ou dividir em fases.</div>`;
+ if(dad>1.3&&np>12)m+=`<div class="callout c-amb" style="margin-bottom:8px"><b>Sem dados + fluxo grande:</b> a cronoanálise vira a maior parte do esforço. Confirmar janela de observação no cliente.</div>`;
+ if(hc>7)m+=`<div class="callout c-red" style="margin-bottom:8px"><b>${fmt(hc,1)} h/sem por consultor</b> é otimista: no MP a execução real fica em ~4,6 h. O cronograma tende a atrasar.</div>`;
+ if(!m)m=`<div class="callout c-grn"><b>Dentro da faixa de referência.</b> A diferença entre ${wk} e ${wkP} semanas é o que some do cronograma quando se planeja a 10 h/sem. <span class="t t-cal">faixa A CALIBRAR</span></div>`;
+ $('#r-msg').innerHTML=m;
+ const rows=st.concat([['Gestão do projeto (12%)',ges,'#9a948b']]);
+ $('#stack').innerHTML=rows.map(r=>`<div style="width:${r[1]/tot*100}%;background:${r[2]||'#a86a12'}" title="${r[0]}">${r[1]/tot>0.08?Math.round(r[1]/tot*100)+'%':''}</div>`).join('');
+ let t='<tr><th>Etapa do método</th><th class="n">Horas</th><th class="n">% do esforço</th><th class="n">Semanas (aprox.)</th><th>Tipo</th></tr>';
+ rows.forEach(r=>{const isP=r[0].startsWith('Pós');t+=`<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${r[2]||'#a86a12'};margin-right:7px"></span>${r[0]}</td><td class="n">${fmt(r[1],1)}</td><td class="n">${fmt(r[1]/tot*100,0)}%</td><td class="n">${isP?'1 mês':fmt(r[1]/cap*vf,1)}</td><td>${r[0].startsWith('Gestão')?'<span class="t t-gray">gestão</span>':'<span class="t t-prop">piso</span>'}</td></tr>`});
+ t+=`<tr><td><b>Total</b></td><td class="n"><b>${fmt(tot,1)}</b></td><td class="n"><b>100%</b></td><td class="n"><b>${wk}</b></td><td></td></tr>`;
+ $('#ctab').innerHTML=t;
+}
+calc();
+go((location.hash||'#visao').slice(1));
+window.addEventListener('beforeprint',()=>$$('.view').forEach(v=>v.classList.add('on')));
+window.addEventListener('afterprint',()=>go((location.hash||'#visao').slice(1)));
+</script>
+</body>
+</html>
